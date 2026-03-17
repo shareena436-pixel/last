@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>സ്കോളർഷിപ്പ് പോസ്റ്റർ ജനറേറ്റർ | Scholarship Poster Generator in Malayalam</title>
+
+<!-- Cropper.js CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+
+<!-- Google Fonts for Malayalam (Manjari or Noto Sans Malayalam) -->
+<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@100;400;700&family=Noto+Sans+Malayalam:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  body {
+    font-family: 'Noto Sans Malayalam', 'Manjari', 'Arial', sans-serif;
+    background: linear-gradient(145deg, #dbe4f0 0%, #eef2f7 100%);
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 30px 25px;
+    border-radius: 40px;
+    box-shadow: 0 25px 45px rgba(0, 20, 30, 0.3), inset 0 1px 4px rgba(255,255,255,0.8);
+    text-align: center;
+    max-width: 460px;
+    width: 100%;
+    border: 1px solid rgba(255,255,240,0.7);
+    margin-bottom: 30px;
+  }
+
+  h2 {
+    margin: 0 0 20px 0;
+    font-weight: 800;
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, #4a1d77, #b34180);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+    line-height: 1.4;
+  }
+
+  .malayalam-text {
+    font-family: 'Noto Sans Malayalam', 'Manjari', sans-serif;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 14px 20px;
+    margin: 8px 0;
+    border-radius: 60px;
+    border: 1px solid #cfd9e6;
+    background: #f9fcff;
+    font-size: 1rem;
+    font-family: 'Noto Sans Malayalam', 'Manjari', 'Arial', sans-serif;
+    transition: 0.2s;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: #a56eff;
+    box-shadow: 0 0 0 4px rgba(123, 47, 247, 0.15), inset 0 1px 3px #fff;
+  }
+
+  button {
+    padding: 14px 18px;
+    width: 100%;
+    border: none;
+    border-radius: 60px;
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    font-family: 'Noto Sans Malayalam', 'Manjari', 'Arial', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 10px 20px -7px rgba(0,0,0,0.2);
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .crop {
+    background: #ff9800;
+    color: #1e2b37;
+    box-shadow: 0 8px 0 #b45f06, 0 10px 20px rgba(255,152,0,0.3);
+  }
+
+  .create {
+    background: #7b2ff7;
+    color: white;
+    box-shadow: 0 8px 0 #4a1d77, 0 10px 20px rgba(123,47,247,0.3);
+  }
+
+  .download {
+    background: #2c3e50;
+    color: white;
+    box-shadow: 0 8px 0 #1a2632, 0 10px 20px rgba(44,62,80,0.3);
+  }
+
+  #preview {
+    max-width: 100%;
+    max-height: 210px;
+    margin: 15px auto 5px;
+    border-radius: 32px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    display: block;
+    object-fit: contain;
+    background: #f0f3f8;
+  }
+
+  canvas {
+    margin-top: 20px;
+    max-width: 100%;
+    border-radius: 28px;
+    box-shadow: 0 20px 40px rgba(0, 10, 20, 0.4);
+    border: 3px solid white;
+    display: block;
+    background: #cad1db;
+  }
+
+  #downloadLink {
+    margin-top: 12px;
+    text-decoration: none;
+    display: block;
+  }
+
+  .photo-hint {
+    font-size: 0.9rem;
+    color: #5d6f88;
+    margin: 5px 0 10px;
+    background: #e6ecf5;
+    padding: 8px 15px;
+    border-radius: 60px;
+    display: inline-block;
+    font-family: 'Noto Sans Malayalam', 'Manjari', sans-serif;
+  }
+
+  .language-toggle {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .lang-btn {
+    padding: 8px 20px;
+    border-radius: 40px;
+    border: 2px solid #7b2ff7;
+    background: transparent;
+    color: #7b2ff7;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Noto Sans Malayalam', 'Manjari', sans-serif;
+    width: auto;
+    box-shadow: none;
+    margin-top: 0;
+  }
+
+  .lang-btn.active {
+    background: #7b2ff7;
+    color: white;
+  }
+
+  .footer-note {
+    margin-top: 20px;
+    color: #4a4a4a;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="language-toggle">
+    <button class="lang-btn active" onclick="setLanguage('ml')" id="lang-ml">മലയാളം</button>
+    <button class="lang-btn" onclick="setLanguage('en')" id="lang-en">English</button>
+  </div>
+
+  <h2 id="main-title">🏆 സ്കോളർഷിപ്പ് പോസ്റ്റർ</h2>
+  
+  <input type="text" id="name" placeholder="വിദ്യാർത്ഥിയുടെ പേര്" value="അഞ്ജലി കൃഷ്ണ">
+  <input type="text" id="school" placeholder="സ്കൂളിന്റെ പേര്" value="ഗവ. എച്ച്.എസ്.എസ് പെരിന്തൽമണ്ണ">
+  
+  <select id="exam">
+    <option value="">🎓 പരീക്ഷ തിരഞ്ഞെടുക്കുക</option>
+    <option selected>എൽ.എസ്.എസ് വിജയി</option>
+    <option>യു.എസ്.എസ് വിജയി</option>
+    <option>എൻ.എം.എം.എസ് വിജയി</option>
+  </select>
+
+  <input type="file" id="photo" accept="image/*" style="padding: 8px 20px; background: #f0f5ff;">
+  
+  <img id="preview" style="display: none;">
+  
+  <div class="photo-hint" id="photoHint">📸 ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക, തുടർന്ന് ക്രോപ്പ് ചെയ്യുക</div>
+  
+  <button class="crop" onclick="cropImage()" id="crop-btn">✂️ ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക</button>
+  <button class="create" onclick="generatePoster()" id="create-btn">✨ പോസ്റ്റർ ഉണ്ടാക്കുക</button>
+  
+  <a id="downloadLink" style="display:none">
+    <button class="download" id="download-btn">⬇️ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക</button>
+  </a>
+</div>
+
+<canvas id="canvas" width="1080" height="1920"></canvas>
+
+<!-- Cropper.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+(function() {
+  // DOM elements
+  const photoInput = document.getElementById('photo');
+  const previewImg = document.getElementById('preview');
+  const nameInput = document.getElementById('name');
+  const schoolInput = document.getElementById('school');
+  const examSelect = document.getElementById('exam');
+  const canvasElem = document.getElementById('canvas');
+  const downloadLink = document.getElementById('downloadLink');
+  const photoHint = document.getElementById('photoHint');
+
+  let cropper = null;
+  let croppedImageDataURL = null;
+  let currentLanguage = 'ml'; // default Malayalam
+
+  // Text translations
+  const translations = {
+    ml: {
+      title: '🏆 സ്കോളർഷിപ്പ് പോസ്റ്റർ',
+      namePlaceholder: 'വിദ്യാർത്ഥിയുടെ പേര്',
+      schoolPlaceholder: 'സ്കൂളിന്റെ പേര്',
+      examDefault: '🎓 പരീക്ഷ തിരഞ്ഞെടുക്കുക',
+      exam1: 'എൽ.എസ്.എസ് വിജയി',
+      exam2: 'യു.എസ്.എസ് വിജയി',
+      exam3: 'എൻ.എം.എം.എസ് വിജയി',
+      photoHint: '📸 ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക, തുടർന്ന് ക്രോപ്പ് ചെയ്യുക',
+      cropHint: '✂️ ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക',
+      cropBtn: '✂️ ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക',
+      createBtn: '✨ പോസ്റ്റർ ഉണ്ടാക്കുക',
+      downloadBtn: '⬇️ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക',
+      cropSuccess: '✅ ക്രോപ്പ് ചെയ്തു! ഇപ്പോൾ പോസ്റ്റർ ഉണ്ടാക്കാം',
+      noPhoto: 'ആദ്യം ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക',
+      fillFields: '📝 ദയവായി എല്ലാ വിവരങ്ങളും പൂരിപ്പിക്കുക',
+      cropFirst: 'ആദ്യം ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക',
+      uploadCropFirst: '📷 ആദ്യം ഫോട്ടോ അപ്‌ലോഡ് ചെയ്ത് ക്രോപ്പ് ചെയ്യുക',
+      clickCrop: 'ദയവായി "ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക" ബട്ടൺ ക്ലിക്ക് ചെയ്യുക',
+    },
+    en: {
+      title: '🏆 SCHOLARSHIP POSTER',
+      namePlaceholder: 'Student Name',
+      schoolPlaceholder: 'School Name',
+      examDefault: '🎓 Select exam',
+      exam1: 'LSS Winner',
+      exam2: 'USS Winner',
+      exam3: 'NMMS Winner',
+      photoHint: '📸 Upload photo, then crop square',
+      cropHint: '✂️ Crop the image to square',
+      cropBtn: '✂️ CROP PHOTO',
+      createBtn: '✨ CREATE POSTER',
+      downloadBtn: '⬇️ DOWNLOAD POSTER',
+      cropSuccess: '✅ Cropped successfully! You can now create poster.',
+      noPhoto: 'Upload photo first',
+      fillFields: '📝 Please fill all fields',
+      cropFirst: 'Please crop photo first',
+      uploadCropFirst: '📷 Upload and crop photo first',
+      clickCrop: 'Please click "CROP PHOTO" button',
+    }
+  };
+
+  // Language setter function (global)
+  window.setLanguage = function(lang) {
+    currentLanguage = lang;
+    updateUILanguage();
+    
+    // Update active button states
+    document.getElementById('lang-ml').classList.toggle('active', lang === 'ml');
+    document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  };
+
+  function updateUILanguage() {
+    const t = translations[currentLanguage];
+    
+    document.getElementById('main-title').textContent = t.title;
+    nameInput.placeholder = t.namePlaceholder;
+    schoolInput.placeholder = t.schoolPlaceholder;
+    
+    // Update select options
+    const examSelect = document.getElementById('exam');
+    examSelect.options[0].text = t.examDefault;
+    examSelect.options[1].text = t.exam1;
+    examSelect.options[2].text = t.exam2;
+    examSelect.options[3].text = t.exam3;
+    
+    document.getElementById('photoHint').textContent = t.photoHint;
+    document.getElementById('crop-btn').textContent = t.cropBtn;
+    document.getElementById('create-btn').textContent = t.createBtn;
+    document.getElementById('download-btn').textContent = t.downloadBtn;
+  }
+
+  // --- show preview and init cropper ---
+  photoInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    croppedImageDataURL = null;
+    downloadLink.style.display = 'none';
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      previewImg.src = event.target.result;
+      previewImg.style.display = 'block';
+      
+      const t = translations[currentLanguage];
+      photoHint.innerText = t.cropHint;
+
+      if (cropper) {
+        cropper.destroy();
+        cropper = null;
+      }
+
+      previewImg.onload = function() {
+        cropper = new Cropper(previewImg, {
+          aspectRatio: 1,
+          viewMode: 1,
+          dragMode: 'move',
+          autoCropArea: 1,
+          cropBoxMovable: true,
+          cropBoxResizable: true,
+          zoomable: false,
+          scalable: false,
+          zoomOnWheel: false,
+          zoomOnTouch: false,
+          background: false,
+          responsive: true,
+        });
+      };
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // --- crop button ---
+  window.cropImage = function() {
+    const t = translations[currentLanguage];
+    
+    if (!cropper) {
+      alert(t.noPhoto);
+      return;
+    }
+
+    const croppedCanvas = cropper.getCroppedCanvas({
+      width: 400,
+      height: 400,
+      imageSmoothingEnabled: true,
+      imageSmoothingQuality: 'high',
+    });
+
+    if (!croppedCanvas) {
+      alert('Cannot crop. Try again.');
+      return;
+    }
+
+    croppedImageDataURL = croppedCanvas.toDataURL('image/png');
+
+    if (cropper) {
+      cropper.destroy();
+      cropper = null;
+    }
+    previewImg.src = croppedImageDataURL;
+    previewImg.style.display = 'block';
+    photoHint.innerText = t.cropSuccess;
+  };
+
+  // --- main poster generation ---
+  window.generatePoster = function() {
+    const t = translations[currentLanguage];
+    
+    const name = nameInput.value.trim();
+    const school = schoolInput.value.trim();
+    const exam = examSelect.value;
+
+    if (!name || !school || !exam) {
+      alert(t.fillFields);
+      return;
+    }
+
+    if (!croppedImageDataURL) {
+      if (previewImg.src && previewImg.src.startsWith('data:') && cropper) {
+        alert(t.clickCrop);
+        return;
+      } else if (previewImg.src && previewImg.src !== '' && !cropper) {
+        alert(t.cropFirst);
+        return;
+      } else {
+        alert(t.uploadCropFirst);
+        return;
+      }
+    }
+
+    const bgImage = new Image();
+    bgImage.crossOrigin = 'Anonymous';
+    bgImage.src = 'poster.png';
+
+    let fallbackTimer = setTimeout(() => {
+      if (!bgImage.complete) {
+        drawPosterWithFallback(name, school, exam, t);
+      }
+    }, 800);
+
+    bgImage.onload = function() {
+      clearTimeout(fallbackTimer);
+      drawPosterWithBackground(bgImage, name, school, exam, t);
+    };
+
+    bgImage.onerror = function() {
+      clearTimeout(fallbackTimer);
+      console.warn('poster.png not found — using fallback');
+      drawPosterWithFallback(name, school, exam, t);
+    };
+  };
+
+  function drawPosterWithBackground(bgImg, name, school, exam, t) {
+    const ctx = canvasElem.getContext('2d');
+    const canvas = canvasElem;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+
+    // Semi-transparent strip for text
+    ctx.fillStyle = 'rgba(255, 245, 240, 0.3)';
+    ctx.fillRect(200, 1420, 680, 320);
+
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetX = 3;
+    ctx.shadowOffsetY = 3;
+
+    // Name
+    ctx.font = 'bold 64px "Noto Sans Malayalam", "Arial", sans-serif';
+    ctx.fillStyle = '#6a1b9a';
+    ctx.fillText(name, 540, 1500);
+
+    // School
+    ctx.font = '500 46px "Noto Sans Malayalam", "Arial", sans-serif';
+    ctx.fillStyle = '#3e1a5a';
+    ctx.fillText(school, 540, 1600);
+
+    // Exam
+    ctx.font = 'bold 52px "Noto Sans Malayalam", "Arial", sans-serif';
+    ctx.fillStyle = '#9c4dca';
+    ctx.fillText(exam, 540, 1710);
+
+    const userImg = new Image();
+    userImg.onload = function() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 750, 200, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(userImg, 340, 550, 400, 400);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(540, 750, 200, 0, 2 * Math.PI);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#ffd966';
+      ctx.shadowBlur = 15;
+      ctx.stroke();
+
+      finalizeDownload(name);
+    };
+    userImg.src = croppedImageDataURL;
+  }
+
+  function drawPosterWithFallback(name, school, exam, t) {
+    const ctx = canvasElem.getContext('2d');
+    const canvas = canvasElem;
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+    grad.addColorStop(0, '#1e2b5e');
+    grad.addColorStop(0.5, '#4a2b7a');
+    grad.addColorStop(1, '#b873b3');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    for (let i = 0; i < 50; i++) {
+      ctx.beginPath();
+      ctx.arc(100 + i * 37, 200 + (i % 7) * 70, 12, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.85)';
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = '#00000040';
+    ctx.beginPath();
+    ctx.roundRect(180, 1380, 720, 380, 40);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 66px "Noto Sans Malayalam", "Arial", sans-serif';
+    ctx.fillStyle = '#2c1b4d';
+    ctx.fillText(name, 540, 1520);
+
+    ctx.font = '46px "Noto Sans Malayalam", "Arial", sans-serif';
+    ctx.fillStyle = '#321f5c';
+    ctx.fillText(school, 540, 1620);
+
+    ctx.font = 'bold 54px "Noto Sans Malayalam", "Arial", sans-serif';
+    ctx.fillStyle = '#7d3faa';
+    ctx.fillText(exam, 540, 1730);
+
+    const userImg = new Image();
+    userImg.onload = function() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 750, 200, 0, 2 * Math.PI);
+      ctx.clip();
+      ctx.drawImage(userImg, 340, 550, 400, 400);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(540, 750, 200, 0, 2 * Math.PI);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#f1c40f';
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+
+      finalizeDownload(name);
+    };
+    userImg.src = croppedImageDataURL;
+  }
+
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    if (w < 2 * r) r = w / 2;
+    if (h < 2 * r) r = h / 2;
+    this.moveTo(x + r, y);
+    this.lineTo(x + w - r, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + r);
+    this.lineTo(x + w, y + h - r);
+    this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    this.lineTo(x + r, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - r);
+    this.lineTo(x, y + r);
+    this.quadraticCurveTo(x, y, x + r, y);
+    this.closePath();
+    return this;
+  };
+
+  function finalizeDownload(name) {
+    const dataURL = canvasElem.toDataURL('image/png');
+    downloadLink.href = dataURL;
+    downloadLink.download = `scholarship-${name || 'poster'}.png`;
+    downloadLink.style.display = 'block';
+  }
+
+  // Initialize with Malayalam
+  setLanguage('ml');
+})();
+</script>
+
+<!-- GitHub Pages Deployment Instructions (in Malayalam) -->
+
+
+</body>
+</html>
